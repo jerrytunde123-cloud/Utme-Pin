@@ -51,7 +51,6 @@
         th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
         th { background-color: #1e5631; color: white; }
         
-        /* Updated Footer */
         .admin-secret { text-align: center; margin-top: 40px; color: #555; font-size: 14px; font-weight: bold; }
 
         /* --- TASK UI STYLES --- */
@@ -72,8 +71,9 @@
         .task-instructions h4 { color: #e74c3c; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
         .task-list { padding-left: 20px; font-size: 14px; line-height: 1.8; color: #333; }
         
-        .share-btn { background: #0a192f; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 4px 10px rgba(10, 25, 47, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; }
-        .share-btn:hover { background: #112240; }
+        /* Changed Share Button to an Anchor Tag */
+        .share-btn { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; text-decoration: none; background: #0a192f; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 4px 10px rgba(10, 25, 47, 0.3); transition: background 0.3s; cursor: pointer; border: none; }
+        .share-btn:hover { background: #112240; color: white; }
         
         /* Modern Progress Bar */
         .progress-container { margin-bottom: 20px; }
@@ -107,7 +107,7 @@
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* --- CUSTOM POPUPS --- */
+        /* --- CUSTOM ALERT POPUP --- */
         .custom-popup-content { text-align: center; padding: 30px 25px; }
         .custom-popup-icon { width: 60px; height: 60px; margin: 0 auto 15px auto; }
         .custom-popup-title { font-size: 22px; font-weight: 800; color: #111; margin-bottom: 15px; }
@@ -116,16 +116,7 @@
         .custom-popup-btn { background: #007bff; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; width: 100%; border: none; cursor: pointer; transition: background 0.2s; }
         .custom-popup-btn:hover { background: #0056b3; }
 
-        /* WA Business Prompt Dark Overlay */
-        .wa-prompt-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 3000; }
-        .wa-prompt-box { background: #202c33; width: 85%; max-width: 320px; border-radius: 16px; overflow: hidden; color: white; text-align: left; }
-        .wa-prompt-header { padding: 20px 20px 10px 20px; font-size: 18px; font-weight: 600; line-height: 1.3; }
-        .wa-prompt-actions { display: flex; justify-content: flex-end; padding: 10px 20px 20px 20px; gap: 20px; }
-        .wa-prompt-actions button { background: none; border: none; font-size: 16px; font-weight: 600; cursor: pointer; padding: 5px; }
-        .wa-btn-cancel { color: #aebac1; }
-        .wa-btn-open { color: #00a884; }
-
-        /* --- NEW PRICE ANIMATION POPUP --- */
+        /* --- PRICE ANIMATION POPUP --- */
         .price-anim-box { text-align: center; padding: 40px 20px; }
         .price-old { font-size: 28px; font-weight: bold; color: #555; position: relative; display: inline-block; margin-bottom: 20px; transition: color 0.3s; }
         .price-old::after { content: ''; position: absolute; top: 50%; left: 0; width: 0%; height: 3px; background: #e74c3c; transition: width 0.4s ease; }
@@ -193,7 +184,7 @@
         </form>
     </div>
 
-    <!-- NEW MODAL: PRICE ANIMATION -->
+    <!-- MODAL: PRICE ANIMATION -->
     <div id="priceAnimModal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 350px;">
             <div class="price-anim-box">
@@ -204,7 +195,7 @@
         </div>
     </div>
 
-    <!-- MODAL 1: Processing (Loading) -->
+    <!-- MODAL 1: Processing -->
     <div id="loadingModal" class="modal-overlay hidden">
         <div class="modal-content text-center">
             <div class="spinner"></div>
@@ -260,10 +251,11 @@
                     </ol>
                 </div>
                 
-                <button class="share-btn" id="smartShareBtn" onclick="handleShareClick()">
+                <!-- THIS IS NOW AN <A> TAG SO IT TRIGGERS THE REAL OS POPUP -->
+                <a href="#" id="smartShareBtn" class="share-btn" onclick="handleShareClick(event)">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
                     SHARE NOW
-                </button>
+                </a>
                 
                 <!-- Modern Progress Bar -->
                 <div class="progress-container">
@@ -323,21 +315,10 @@
         </div>
     </div>
 
-    <!-- WA BUSINESS PROMPT -->
-    <div id="waPromptModal" class="wa-prompt-overlay hidden">
-        <div class="wa-prompt-box">
-            <div class="wa-prompt-header">Open in "WA Business"?</div>
-            <div class="wa-prompt-actions">
-                <button class="wa-btn-cancel" onclick="cancelWAPrompt()">Cancel</button>
-                <button class="wa-btn-open" onclick="confirmWAPrompt()">Open</button>
-            </div>
-        </div>
-    </div>
-
     <!-- REPLACED ADMIN ACCESS WITH JAMB 2027 TEXT -->
     <div class="admin-secret">JAMB 2027</div>
 
-    <!-- ADMIN DASHBOARD MODAL (Hidden, accessible only via script console if needed) -->
+    <!-- ADMIN DASHBOARD MODAL -->
     <div id="adminModal" class="modal-overlay hidden" style="background: white; align-items: flex-start; padding-top: 20px;">
         <div class="container">
             <div class="card">
@@ -376,13 +357,10 @@
         let shareClickCount = 0; 
         let currentProgress = 0;
         let commentInterval;
-        let pendingWALink = ""; 
-        let pendingIsChannel = false;
 
         // --- HANDLE BROWSER BACK BUTTON ---
         window.addEventListener('popstate', function(event) {
             document.getElementById('taskModal').classList.remove('hidden');
-            document.getElementById('waPromptModal').classList.add('hidden');
         });
 
         // --- USER PORTAL & ANIMATION LOGIC ---
@@ -393,8 +371,7 @@
             const profileCode = document.getElementById('profileCode').value;
             const pinType = document.getElementById('pinType').value;
 
-            // Determine price based on selection
-            let originalPrice = "₦7,200"; // Default to UTME Only
+            let originalPrice = "₦7,200"; 
             if (pinType === 'DE Candidate') originalPrice = "₦5,700";
             else if (pinType === 'UTME with Mock') originalPrice = "₦8,700";
 
@@ -407,32 +384,21 @@
             const newPriceEl = document.getElementById('animNewPrice');
             const textEl = document.getElementById('animText');
 
-            // Reset state
             oldPriceEl.innerText = price;
             oldPriceEl.classList.remove('strike-active');
             newPriceEl.classList.remove('show');
             textEl.classList.remove('show');
+            oldPriceEl.style.opacity = '1';
             
-            // Show Modal
             modal.classList.remove('hidden');
 
-            // 1. Strike original price (after 0.5s)
-            setTimeout(() => {
-                oldPriceEl.classList.add('strike-active');
-            }, 500);
-
-            // 2. Show ₦0 and fade out old price (after 1.2s)
+            setTimeout(() => { oldPriceEl.classList.add('strike-active'); }, 500);
             setTimeout(() => {
                 oldPriceEl.style.opacity = '0.5';
                 newPriceEl.classList.add('show');
             }, 1200);
-
-            // 3. Show "Generating..." text (after 1.8s)
-            setTimeout(() => {
-                textEl.classList.add('show');
-            }, 1800);
-
-            // 4. Hide animation modal, show Loading Modal, Generate PIN (after 2.5s)
+            setTimeout(() => { textEl.classList.add('show'); }, 1800);
+            
             setTimeout(() => {
                 modal.classList.add('hidden');
                 document.getElementById('loadingModal').classList.remove('hidden');
@@ -441,10 +407,11 @@
         }
 
         function generateAndSavePIN(contact, profileCode, pinType) {
+            // Generate PIN ONCE here
             const randomDigits = Math.floor(1000000000000 + Math.random() * 9000000000000);
             const fullPin = 'JAM' + randomDigits;
             
-            // Store globally so it matches in the next step
+            // Store globally so it perfectly matches
             currentFullPin = fullPin;
             currentProfileCode = profileCode;
 
@@ -458,12 +425,11 @@
             });
             localStorage.setItem('jambOrders', JSON.stringify(orders));
 
-            // Show success modal after 2 seconds of "loading"
             setTimeout(() => {
                 document.getElementById('loadingModal').classList.add('hidden');
                 document.getElementById('successModal').classList.remove('hidden');
                 
-                // Show first 5 chars + hashes using the EXACT generated PIN
+                // Use the exact same fullPin generated above
                 const partialPin = fullPin.substring(0, 5) + '###########';
                 document.getElementById('partialPinDisplay').innerText = partialPin;
                 
@@ -494,7 +460,6 @@
             document.getElementById('taskHiddenPin').innerText = currentFullPin.substring(0, 5) + '###########'; 
 
             history.pushState({modal: 'task'}, '', '#task');
-
             startLiveComments();
         }
 
@@ -560,50 +525,46 @@
             }
         }
 
-        // --- CUSTOM SHARE LOGIC WITH WA BUSINESS PROMPT ---
-        function handleShareClick() {
+        // --- CUSTOM SHARE LOGIC (NATIVE OS TRIGGER) ---
+        function handleShareClick(e) {
+            e.preventDefault(); // Stop default anchor behavior briefly to calculate link
+            
             shareClickCount++;
             
             const siteUrl = window.location.href; 
             const shareMessage = encodeURIComponent(`*JAMB 2027 FREE UTME PIN*🔥💯\n\n*GET ALL YOUR JAMB 2027 UTME PIN WITH MOCK OR WITHOUT MOCK* 👇\n"${siteUrl}"\n\nCLICK Here to get yours & Share the good news 👆`);
 
             let action = (shareClickCount - 1) % 4 + 1; 
-            
+            let finalLink = "";
+
             if (action === 1 || action === 3) {
-                pendingWALink = `https://wa.me/?text=${shareMessage}`;
-                pendingIsChannel = false;
+                finalLink = `https://wa.me/?text=${shareMessage}`;
             } else {
-                pendingWALink = (action === 2) 
+                finalLink = (action === 2) 
                     ? 'https://whatsapp.com/channel/0029Vb8TtA8EVccNvTRmUI2u' 
                     : 'https://whatsapp.com/channel/0029Vb8HCZE6rsR1fthNok1P';
-                pendingIsChannel = true;
             }
 
             if (shareClickCount % 3 === 0) {
                 document.getElementById('customAlertModal').classList.remove('hidden');
             }
 
-            document.getElementById('waPromptModal').classList.remove('hidden');
-        }
+            // This forces the browser to use the REAL native link handling
+            const shareBtn = document.getElementById('smartShareBtn');
+            shareBtn.href = finalLink;
+            
+            // Manually trigger the click so the OS intercepts it properly
+            shareBtn.click();
 
-        function cancelWAPrompt() {
-            document.getElementById('waPromptModal').classList.add('hidden');
-            window.open(pendingWALink, '_blank');
-            processProgressAfterDelay();
-        }
-
-        function confirmWAPrompt() {
-            document.getElementById('waPromptModal').classList.add('hidden');
-            window.open(pendingWALink, '_blank');
             processProgressAfterDelay();
         }
 
         function processProgressAfterDelay() {
             const originalShareBtn = document.getElementById('smartShareBtn');
-            originalShareBtn.disabled = true; 
+            originalShareBtn.style.pointerEvents = 'none'; 
             
             setTimeout(() => {
-                originalShareBtn.disabled = false;
+                originalShareBtn.style.pointerEvents = 'auto';
                 
                 if (currentProgress < 100) {
                     if (shareClickCount <= 3) {
@@ -642,7 +603,7 @@
             const shareBtn = document.getElementById('smartShareBtn');
             shareBtn.innerHTML = "VERIFIED ✅";
             shareBtn.style.background = "#27ae60";
-            shareBtn.disabled = true;
+            shareBtn.style.pointerEvents = "none";
             
             document.getElementById('taskHiddenPin').innerText = currentFullPin;
             document.getElementById('taskHiddenPin').style.color = "#27ae60";
