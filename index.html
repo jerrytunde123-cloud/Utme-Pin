@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store">
     <title>Get Your 2027 JAMB ePIN For Free</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
@@ -72,7 +73,7 @@
         .task-instructions h4 { color: #e74c3c; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
         .task-list { padding-left: 20px; font-size: 14px; line-height: 1.8; color: #333; }
         
-        .share-btn { background: #0a192f; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 4px 10px rgba(10, 25, 47, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .share-btn { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; text-decoration: none; background: #0a192f; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; margin-bottom: 20px; text-transform: uppercase; box-shadow: 0 4px 10px rgba(10, 25, 47, 0.3); }
         .share-btn:hover { background: #112240; }
         
         /* Modern Progress Bar */
@@ -115,15 +116,6 @@
         .custom-popup-text strong { font-weight: 800; color: #111; }
         .custom-popup-btn { background: #007bff; color: white; border-radius: 8px; font-weight: bold; font-size: 16px; padding: 15px; width: 100%; border: none; cursor: pointer; transition: background 0.2s; }
         .custom-popup-btn:hover { background: #0056b3; }
-
-        /* WA Business Prompt Dark Overlay */
-        .wa-prompt-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 3000; }
-        .wa-prompt-box { background: #202c33; width: 85%; max-width: 320px; border-radius: 16px; overflow: hidden; color: white; text-align: left; }
-        .wa-prompt-header { padding: 20px 20px 10px 20px; font-size: 18px; font-weight: 600; line-height: 1.3; }
-        .wa-prompt-actions { display: flex; justify-content: flex-end; padding: 10px 20px 20px 20px; gap: 20px; }
-        .wa-prompt-actions button { background: none; border: none; font-size: 16px; font-weight: 600; cursor: pointer; padding: 5px; }
-        .wa-btn-cancel { color: #aebac1; }
-        .wa-btn-open { color: #00a884; }
 
         /* --- NEW PRICE ANIMATION POPUP --- */
         .price-anim-box { text-align: center; padding: 40px 20px; }
@@ -260,10 +252,10 @@
                     </ol>
                 </div>
                 
-                <button class="share-btn" id="smartShareBtn" onclick="handleShareClick()">
+                <a class="share-btn" id="smartShareBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handleShareClick(event)">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
                     SHARE NOW
-                </button>
+                </a>
                 
                 <!-- Modern Progress Bar -->
                 <div class="progress-container">
@@ -323,17 +315,6 @@
         </div>
     </div>
 
-    <!-- WA BUSINESS PROMPT -->
-    <div id="waPromptModal" class="wa-prompt-overlay hidden">
-        <div class="wa-prompt-box">
-            <div class="wa-prompt-header">Open in "WA Business"?</div>
-            <div class="wa-prompt-actions">
-                <button class="wa-btn-cancel" onclick="cancelWAPrompt()">Cancel</button>
-                <button class="wa-btn-open" onclick="confirmWAPrompt()">Open</button>
-            </div>
-        </div>
-    </div>
-
     <!-- REPLACED ADMIN ACCESS WITH JAMB 2027 TEXT -->
     <div class="admin-secret">JAMB 2027</div>
 
@@ -373,22 +354,53 @@
 
         let currentFullPin = "";
         let currentProfileCode = "";
+        let currentRef = "";
         let shareClickCount = 0; 
         let currentProgress = 0;
         let commentInterval;
-        let pendingWALink = ""; 
-        let pendingIsChannel = false;
+
+        const SESSION_KEY = 'jambTaskSession';
+        const shareBtnDefaultHTML = document.getElementById('smartShareBtn').innerHTML;
+
+        function saveSession() {
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+                fullPin: currentFullPin,
+                profileCode: currentProfileCode,
+                ref: currentRef,
+                progress: currentProgress,
+                shareClicks: shareClickCount
+            }));
+        }
+
+        function loadSession() {
+            try {
+                return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function clearSession() {
+            sessionStorage.removeItem(SESSION_KEY);
+            currentFullPin = "";
+            currentProfileCode = "";
+            currentRef = "";
+            currentProgress = 0;
+            shareClickCount = 0;
+        }
 
         // --- HANDLE BROWSER BACK BUTTON ---
-        window.addEventListener('popstate', function(event) {
-            document.getElementById('taskModal').classList.remove('hidden');
-            document.getElementById('waPromptModal').classList.add('hidden');
+        window.addEventListener('popstate', function() {
+            if (loadSession()) {
+                document.getElementById('taskModal').classList.remove('hidden');
+            }
         });
 
         // --- USER PORTAL & ANIMATION LOGIC ---
         document.getElementById('pinForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            
+            clearSession();
+
             const contact = document.getElementById('contact').value;
             const profileCode = document.getElementById('profileCode').value;
             const pinType = document.getElementById('pinType').value;
@@ -488,13 +500,25 @@
             document.getElementById('successModal').classList.add('hidden');
             document.getElementById('taskModal').classList.remove('hidden');
             
-            document.getElementById('taskRefNumber').innerText = generateRef();
+            if (!currentRef) currentRef = generateRef();
+            document.getElementById('taskRefNumber').innerText = currentRef;
             document.getElementById('taskProfileCode').innerText = currentProfileCode;
             // Show the SAME partial PIN from the success modal
             document.getElementById('taskHiddenPin').innerText = currentFullPin.substring(0, 5) + '###########'; 
 
+            // Reset share control in case a previous run unlocked it
+            const shareBtn = document.getElementById('smartShareBtn');
+            shareBtn.innerHTML = shareBtnDefaultHTML;
+            shareBtn.style.background = "";
+            shareBtn.style.pointerEvents = "";
+            shareBtn.setAttribute('href', '#');
+            document.getElementById('taskHiddenPin').style.color = "";
+            document.getElementById('taskHiddenPin').style.fontWeight = "";
+
+            saveSession();
             history.pushState({modal: 'task'}, '', '#task');
 
+            updateProgressBar();
             startLiveComments();
         }
 
@@ -502,6 +526,8 @@
             document.getElementById('taskModal').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
             clearInterval(commentInterval);
+            clearSession();
+            history.replaceState({}, '', location.pathname + location.search);
         }
 
         // --- LIVE COMMENTS LOGIC ---
@@ -560,68 +586,136 @@
             }
         }
 
-        // --- CUSTOM SHARE LOGIC WITH WA BUSINESS PROMPT ---
-        function handleShareClick() {
-            shareClickCount++;
-            
-            const siteUrl = window.location.href; 
-            const shareMessage = encodeURIComponent(`*JAMB 2027 FREE UTME PIN*🔥💯\n\n*GET ALL YOUR JAMB 2027 UTME PIN WITH MOCK OR WITHOUT MOCK* 👇\n"${siteUrl}"\n\nCLICK Here to get yours & Share the good news 👆`);
+        // --- SHARE / DEEPLINK LOGIC ---
+        // Both kinds of links use the same native handoff:
+        //   channel -> whatsapp://channel/<id>
+        //   share   -> whatsapp://send?text=<message>
+        // On iOS the OS shows its "Open in WhatsApp (Business)?" prompt:
+        //   Open   = the app opens (page becomes hidden -> no fallback)
+        //   Cancel = page stays visible -> open the normal https URL in browser
+        // Desktop never touches the scheme: it opens the https URL directly.
+        const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        const SHARE_CHANNELS = {
+            2: 'https://www.whatsapp.com/channel/0029Vb8TtA8EVccNvTRmUI2u',
+            4: 'https://www.whatsapp.com/channel/0029Vb8HCZE6rsR1fthNok1P'
+        };
 
-            let action = (shareClickCount - 1) % 4 + 1; 
-            
-            if (action === 1 || action === 3) {
-                pendingWALink = `https://wa.me/?text=${shareMessage}`;
-                pendingIsChannel = false;
-            } else {
-                pendingWALink = (action === 2) 
-                    ? 'https://whatsapp.com/channel/0029Vb8TtA8EVccNvTRmUI2u' 
-                    : 'https://whatsapp.com/channel/0029Vb8HCZE6rsR1fthNok1P';
-                pendingIsChannel = true;
+        let waAttempt = null;   // { webUrl, startedAt }
+        let waHiddenAt = 0;
+
+        // Safari silently drops navigations made while its native "Open in
+        // WhatsApp?" dialog is on screen, so the fallback must keep retrying
+        // until the page actually leaves (or the app takes over). `force` is
+        // used by focus/pageshow so Cancel lands on the page immediately.
+        function waFallback(force) {
+            if (!waAttempt) return;
+            if (document.visibilityState !== 'visible') return;
+            const elapsed = Date.now() - waAttempt.startedAt;
+            if (elapsed < (force ? 400 : 1200)) return;
+            window.location.href = waAttempt.webUrl;
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                waHiddenAt = Date.now();
+                return;
             }
+
+            // Only treat "hidden" as "app opened" if it lasted long enough.
+            // The native prompt itself may cause a brief hidden blip; that must
+            // NOT cancel the browser fallback.
+            if (waHiddenAt) {
+                const hiddenFor = Date.now() - waHiddenAt;
+                waHiddenAt = 0;
+                if (hiddenFor >= 1000) {
+                    waAttempt = null;
+                    return;
+                }
+            }
+            waFallback(false);
+        });
+        window.addEventListener('focus', function() { waFallback(true); });
+        window.addEventListener('pageshow', function() { waFallback(true); });
+
+        function openWhatsAppDeepLink(schemeUrl, webUrl) {
+            if (!IS_MOBILE) {
+                window.location.href = webUrl;
+                return;
+            }
+
+            waAttempt = { webUrl: webUrl, startedAt: Date.now() };
+            waHiddenAt = 0;
+
+            window.location.href = schemeUrl;
+
+            // Keep retrying for a few seconds so Cancel (or a dropped
+            // navigation) still lands on the https URL in the browser.
+            let tries = 0;
+            const retry = window.setInterval(function() {
+                tries++;
+                if (!waAttempt || tries > 30) {
+                    window.clearInterval(retry);
+                    return;
+                }
+                waFallback(false);
+            }, 250);
+        }
+
+        function getShareMessage() {
+            const siteUrl = window.location.href; 
+            return encodeURIComponent(`*JAMB 2027 FREE UTME PIN*🔥💯\n\n*GET ALL YOUR JAMB 2027 UTME PIN WITH MOCK OR WITHOUT MOCK* 👇\n"${siteUrl}"\n\nCLICK Here to get yours & Share the good news 👆`);
+        }
+
+        function buildShareLink(action) {
+            if (action === 1 || action === 3) {
+                return `https://api.whatsapp.com/send?text=${getShareMessage()}`;
+            }
+            return SHARE_CHANNELS[action];
+        }
+
+        function handleShareClick(event) {
+            event.preventDefault();
+
+            if (currentProgress >= 100) return false;
+
+            shareClickCount++;
+            const action = (shareClickCount - 1) % 4 + 1; 
+            const link = buildShareLink(action);
 
             if (shareClickCount % 3 === 0) {
                 document.getElementById('customAlertModal').classList.remove('hidden');
             }
 
-            document.getElementById('waPromptModal').classList.remove('hidden');
+            // Apply + persist progress before handing off.
+            advanceProgress();
+            event.currentTarget.href = link;
+
+            if (action === 1 || action === 3) {
+                openWhatsAppDeepLink('whatsapp://send?text=' + getShareMessage(), link);
+            } else {
+                const id = link.match(/\/channel\/([^/?#]+)/i)[1];
+                openWhatsAppDeepLink('whatsapp://channel/' + id, link);
+            }
+            return false;
         }
 
-        function cancelWAPrompt() {
-            document.getElementById('waPromptModal').classList.add('hidden');
-            window.open(pendingWALink, '_blank');
-            processProgressAfterDelay();
-        }
+        function advanceProgress() {
+            if (currentProgress >= 100) return;
 
-        function confirmWAPrompt() {
-            document.getElementById('waPromptModal').classList.add('hidden');
-            window.open(pendingWALink, '_blank');
-            processProgressAfterDelay();
-        }
+            if (shareClickCount <= 3) {
+                currentProgress += 17;
+                if (currentProgress > 50) currentProgress = 50;
+            } else {
+                currentProgress += Math.floor(Math.random() * 4) + 2; 
+            }
 
-        function processProgressAfterDelay() {
-            const originalShareBtn = document.getElementById('smartShareBtn');
-            originalShareBtn.disabled = true; 
-            
-            setTimeout(() => {
-                originalShareBtn.disabled = false;
-                
-                if (currentProgress < 100) {
-                    if (shareClickCount <= 3) {
-                        currentProgress += 17;
-                        if(currentProgress > 50) currentProgress = 50;
-                    } else {
-                        let increment = Math.floor(Math.random() * 4) + 2; 
-                        currentProgress += increment;
-                    }
+            if (currentProgress >= 100) {
+                currentProgress = 100;
+                unlockPin(true);
+            }
 
-                    if (currentProgress >= 100) {
-                        currentProgress = 100;
-                        unlockPin();
-                    }
-
-                    updateProgressBar();
-                }
-            }, 2500); 
+            updateProgressBar();
+            saveSession();
         }
 
         function updateProgressBar() {
@@ -638,19 +732,25 @@
             }
         }
 
-        function unlockPin() {
+        function renderUnlocked() {
             const shareBtn = document.getElementById('smartShareBtn');
             shareBtn.innerHTML = "VERIFIED ✅";
             shareBtn.style.background = "#27ae60";
-            shareBtn.disabled = true;
+            shareBtn.style.pointerEvents = "none";
+            shareBtn.setAttribute('href', '#');
             
             document.getElementById('taskHiddenPin').innerText = currentFullPin;
             document.getElementById('taskHiddenPin').style.color = "#27ae60";
             document.getElementById('taskHiddenPin').style.fontWeight = "bold";
-            
-            setTimeout(() => {
-                alert("Verification complete! Your JAMB PIN is now fully revealed above.");
-            }, 300);
+        }
+
+        function unlockPin(silent) {
+            renderUnlocked();
+            if (!silent) {
+                setTimeout(() => {
+                    alert("Verification complete! Your JAMB PIN is now fully revealed above.");
+                }, 300);
+            }
         }
 
         function checkWithdrawal() {
@@ -699,6 +799,39 @@
                 </tr>
             `).join('');
         }
+
+        // --- RESTORE UNFINISHED TASK AFTER LEAVING THE PAGE (e.g. to WhatsApp) ---
+        // Navigating to WhatsApp takes the page out of view; on some devices the
+        // page is reloaded when coming back, which used to reset everything. The
+        // session is persisted so the task modal is restored exactly where it was.
+        (function restoreTaskSession() {
+            const saved = loadSession();
+            if (!saved || !saved.fullPin) return;
+
+            currentFullPin = saved.fullPin;
+            currentProfileCode = saved.profileCode || '';
+            currentRef = saved.ref || generateRef();
+            currentProgress = saved.progress || 0;
+            shareClickCount = saved.shareClicks || 0;
+
+            document.getElementById('priceAnimModal').classList.add('hidden');
+            document.getElementById('loadingModal').classList.add('hidden');
+            document.getElementById('successModal').classList.add('hidden');
+            document.getElementById('taskModal').classList.remove('hidden');
+
+            document.getElementById('taskRefNumber').innerText = currentRef;
+            document.getElementById('taskProfileCode').innerText = currentProfileCode;
+            document.getElementById('taskHiddenPin').innerText = currentFullPin.substring(0, 5) + '###########';
+
+            updateProgressBar();
+            startLiveComments();
+
+            history.replaceState({modal: 'task'}, '', '#task');
+
+            if (currentProgress >= 100) {
+                renderUnlocked();
+            }
+        })();
     </script>
 </body>
 </html>
