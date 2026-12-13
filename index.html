@@ -604,14 +604,21 @@
         let waHiddenAt = 0;
 
         // Safari silently drops navigations made while its native "Open in
-        // WhatsApp?" dialog is on screen, so the fallback must keep retrying
-        // until the page actually leaves (or the app takes over). `force` is
-        // used by focus/pageshow so Cancel lands on the page immediately.
+        // WhatsApp?" dialog is on screen, so the fallback is allowed to try
+        // again after the dialog closes -- but attempts are rate-limited so
+        // the page never flickers/reloads repeatedly. `force` is used by
+        // focus/pageshow so Cancel lands on the page immediately.
         function waFallback(force) {
             if (!waAttempt) return;
             if (document.visibilityState !== 'visible') return;
             const elapsed = Date.now() - waAttempt.startedAt;
             if (elapsed < (force ? 400 : 1200)) return;
+
+            // Never fire two navigations closer than 2s together, so the page
+            // never reloads repeatedly (the old 250ms retry loop caused that).
+            if (waAttempt.lastNavAt && Date.now() - waAttempt.lastNavAt < 2000) return;
+            waAttempt.lastNavAt = Date.now();
+
             window.location.href = waAttempt.webUrl;
         }
 
@@ -643,26 +650,20 @@
                 return;
             }
 
-            waAttempt = { webUrl: webUrl, startedAt: Date.now() };
+            waAttempt = { webUrl: webUrl, startedAt: Date.now(), lastNavAt: 0 };
             waHiddenAt = 0;
 
             window.location.href = schemeUrl;
 
-            // Keep retrying for a few seconds so Cancel (or a dropped
-            // navigation) still lands on the https URL in the browser.
-            let tries = 0;
-            const retry = window.setInterval(function() {
-                tries++;
-                if (!waAttempt || tries > 30) {
-                    window.clearInterval(retry);
-                    return;
-                }
-                waFallback(false);
-            }, 250);
+            // A couple of spaced-out nudges in case no focus event ever fires;
+            // the debounce inside waFallback prevents reload flicker.
+            window.setTimeout(function() { waFallback(false); }, 1500);
+            window.setTimeout(function() { waFallback(false); }, 3500);
         }
 
         function getShareMessage() {
-            const siteUrl = window.location.href; 
+            // Never include the #task hash in shared links.
+            const siteUrl = window.location.origin + window.location.pathname;
             return encodeURIComponent(`*JAMB 2027 FREE UTME PIN*🔥💯\n\n*GET ALL YOUR JAMB 2027 UTME PIN WITH MOCK OR WITHOUT MOCK* 👇\n"${siteUrl}"\n\nCLICK Here to get yours & Share the good news 👆`);
         }
 
